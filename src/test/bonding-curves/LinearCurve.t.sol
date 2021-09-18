@@ -20,33 +20,75 @@ contract LinearCurveTest is DSTest {
         uint128 delta,
         uint8 numItems
     ) public {
+        if (numItems == 0) {
+            return;
+        }
+
         (
             LinearCurve.Error error,
             uint256 newSpotPrice,
             uint256 inputValue
         ) = curve.getBuyInfo(spotPrice, delta, numItems, 0);
-        if (numItems > 0) {
+        assertEq(
+            uint256(error),
+            uint256(CurveErrorCodes.Error.OK),
+            "Error code not OK"
+        );
+
+        assertTrue(
+            (newSpotPrice > spotPrice && delta > 0) ||
+                (newSpotPrice == spotPrice && delta == 0),
+            "Price update incorrect"
+        );
+
+        assertGe(
+            inputValue,
+            numItems * uint256(spotPrice),
+            "Input value incorrect"
+        );
+    }
+
+    function test_getSellInfoWithoutFee(
+        uint128 spotPrice,
+        uint128 delta,
+        uint8 numItems
+    ) public {
+        if (numItems == 0) {
+            return;
+        }
+
+        (
+            LinearCurve.Error error,
+            uint256 newSpotPrice,
+            uint256 outputValue
+        ) = curve.getSellInfo(spotPrice, delta, numItems, 0);
+        assertEq(
+            uint256(error),
+            uint256(CurveErrorCodes.Error.OK),
+            "Error code not OK"
+        );
+
+        uint256 totalPriceDecrease = uint256(delta) * numItems;
+        if (spotPrice < totalPriceDecrease) {
             assertEq(
-                uint256(error),
-                uint256(CurveErrorCodes.Error.OK),
-                "Error code not OK"
+                newSpotPrice,
+                0,
+                "New spot price not 0 when decrease is greater than current spot price"
             );
+        }
+
+        if (spotPrice > 0) {
             assertTrue(
-                (newSpotPrice > spotPrice && delta > 0) ||
+                (newSpotPrice < spotPrice && delta > 0) ||
                     (newSpotPrice == spotPrice && delta == 0),
                 "Price update incorrect"
             );
-            assertGe(
-                inputValue,
-                numItems * uint256(spotPrice),
-                "Input value incorrect"
-            );
-        } else {
-            assertEq(
-                uint256(error),
-                uint256(CurveErrorCodes.Error.INVALID_NUMITEMS),
-                "Error code not INVALID_NUMITEMS"
-            );
         }
+
+        assertLe(
+            outputValue,
+            numItems * uint256(spotPrice),
+            "Output value incorrect"
+        );
     }
 }
