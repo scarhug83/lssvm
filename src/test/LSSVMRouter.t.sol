@@ -9,9 +9,10 @@ import {LSSVMPairFactory} from "../LSSVMPairFactory.sol";
 import {LSSVMPair} from "../LSSVMPair.sol";
 import {LSSVMRouter} from "../LSSVMRouter.sol";
 import {Test721} from "../mocks/Test721.sol";
+import {Test721Enumerable} from "../mocks/Test721Enumerable.sol";
 import {Hevm} from "./utils/Hevm.sol";
 
-contract LSSVMPairFactoryTest is DSTest, ERC721Holder {
+contract LSSVMRouterTest is DSTest, ERC721Holder {
     Test721 test721;
     LinearCurve linearCurve;
     LSSVMPairFactory factory;
@@ -180,6 +181,22 @@ contract LSSVMPairFactoryTest is DSTest, ERC721Holder {
             address(this),
             block.timestamp
         );
+    }
+
+    function test_swapETHfor5NFTs() public {
+        LSSVMRouter.PairSwapAny[]
+            memory swapList = new LSSVMRouter.PairSwapAny[](1);
+        swapList[0] = LSSVMRouter.PairSwapAny({pair: pair, numItems: 5});
+        uint256 startBalance = test721.balanceOf(address(this));
+        router.swapETHForAnyNFTs{value: 7 ether}(
+            swapList,
+            7 ether,
+            payable(address(this)),
+            address(this),
+            block.timestamp
+        );
+        uint256 endBalance = test721.balanceOf(address(this));
+        require((endBalance - startBalance) == 5, "Too few NFTs acquired");
     }
 
     receive() external payable {}
