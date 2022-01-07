@@ -5,7 +5,6 @@ import {LSSVMRouter} from "../../LSSVMRouter.sol";
 import {RouterRobustBaseTest} from "./RouterRobustBase.sol";
 
 abstract contract RouterRobustBaseERC20 is RouterRobustBaseTest {
-
     function robustSwapTokensForAnyNFTs(
         LSSVMRouter router,
         LSSVMRouter.PairSwapAny[] calldata swapList,
@@ -13,8 +12,16 @@ abstract contract RouterRobustBaseERC20 is RouterRobustBaseTest {
         address payable,
         address nftRecipient,
         uint256 deadline,
-        uint256 inputAmount) public override payable returns (uint256) {
-        return router.robustSwapERC20ForAnyNFTs(swapList, inputAmount, maxCostPerPairSwap, nftRecipient, deadline);
+        uint256 inputAmount
+    ) public payable override returns (uint256) {
+        return
+            router.robustSwapERC20ForAnyNFTs(
+                swapList,
+                inputAmount,
+                maxCostPerPairSwap,
+                nftRecipient,
+                deadline
+            );
     }
 
     function robustSwapTokensForSpecificNFTs(
@@ -24,7 +31,15 @@ abstract contract RouterRobustBaseERC20 is RouterRobustBaseTest {
         address payable,
         address nftRecipient,
         uint256 deadline,
-        uint256 inputAmount) public override payable returns (uint256) {
-        return router.robustSwapERC20ForSpecificNFTs(swapList, inputAmount, maxCostPerPairSwap, nftRecipient, deadline);
+        uint256 inputAmount
+    ) public payable override returns (uint256) {
+        return
+            router.robustSwapERC20ForSpecificNFTs(
+                swapList,
+                inputAmount,
+                maxCostPerPairSwap,
+                nftRecipient,
+                deadline
+            );
     }
 }
