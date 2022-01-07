@@ -2,12 +2,9 @@
 
 pragma solidity ^0.8.0;
 
-import {NoArbExponentialCurve} from "../abstract/NoArbExponentialCurve.sol";
-import {NoArbMissingEnumerable} from "../abstract/NoArbMissingEnumerable.sol";
-import {NoArbETH} from "../abstract/NoArbETH.sol";
+import {NoArbBondingCurve} from "../base/NoArbBondingCurve.sol";
+import {UsingExponentialCurve} from "../mixins/UsingExponentialCurve.sol";
+import {UsingMissingEnumerable} from "../mixins/UsingMissingEnumerable.sol";
+import {UsingETH} from "../mixins/UsingETH.sol";
 
-contract NoArbExponentialCurveMissingEnumerableETHTest is
-    NoArbExponentialCurve,
-    NoArbMissingEnumerable,
-    NoArbETH
-{}
+contract NoArbExponentialCurveMissingEnumerableETHTest is NoArbBondingCurve, UsingExponentialCurve, UsingMissingEnumerable, UsingETH {}
