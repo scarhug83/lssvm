@@ -71,6 +71,7 @@ abstract contract RouterSinglePool is
             factory,
             test721,
             bondingCurve,
+            payable(address(0)),
             modifyDelta(uint64(delta)),
             spotPrice,
             LSSVMPair.PoolType.TRADE,
